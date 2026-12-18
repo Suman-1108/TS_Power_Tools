@@ -1,0 +1,18 @@
+export class ApiError extends Error {
+  public readonly statusCode: number;
+  public readonly errors: Array<{ field?: string; message: string }>;
+  public readonly isOperational: boolean;
+
+  constructor(
+    statusCode: number,
+    message: string,
+    errors: Array<{ field?: string; message: string }> = [],
+    isOperational = true
+  ) {
+    super(message);
+    this.statusCode = statusCode;
+    this.errors = errors;
+    this.isOperational = isOperational;
+    Object.setPrototypeOf(this, new.target.prototype);
+  }
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+coverage/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Uploads (keep .gitkeep)
+Backend/uploads/*
+!Backend/uploads/.gitkeep
+
+# Oversized raw asset archives & unused extracted frames
+*.zip
+frontend/src/assets/images/frame_ts tools/
+
+# Vercel & logs
+.vercel
+*.log
+npm-debug.log*
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db

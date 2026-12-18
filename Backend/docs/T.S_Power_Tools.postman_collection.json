@@ -1,0 +1,278 @@
+{
+  "info": {
+    "name": "T.S Power Tools REST API v1",
+    "_postman_id": "ts-power-tools-api-v1",
+    "description": "Complete REST API collection for T.S Power Tools Customer Website & Admin Dashboard (MongoDB Atlas + Express + TypeScript).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health & Public Settings",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Get Website Settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/settings"
+          }
+        },
+        {
+          "name": "Get Contact Info",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/contact-info"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"YourSecurePassword\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Admin (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"CurrentPass123\",\n  \"newPassword\": \"NewSecurePass123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/change-password"
+          }
+        },
+        {
+          "name": "Admin Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public Catalog & Enquiries",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?page=1&limit=12"
+          }
+        },
+        {
+          "name": "Featured Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/featured"
+          }
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/search?search=chain"
+          }
+        },
+        {
+          "name": "Get Product by Slug",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/sample-slug"
+          }
+        },
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "List Brands",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/brands"
+          }
+        },
+        {
+          "name": "List Services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/services"
+          }
+        },
+        {
+          "name": "List Gallery",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/gallery"
+          }
+        },
+        {
+          "name": "Submit Customer Enquiry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Arun Kumar\",\n  \"phone\": \"9876543210\",\n  \"email\": \"arun@example.com\",\n  \"enquiryType\": \"STIHL MS 250 Chain Saw\",\n  \"message\": \"Please share availability and pricing for Kanyakumari delivery.\"\n}"
+            },
+            "url": "{{baseUrl}}/enquiries"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Management",
+      "item": [
+        {
+          "name": "Admin Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "Create Category (FormData)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Chain Saw", "type": "text" },
+                { "key": "slug", "value": "chain-saw", "type": "text" },
+                { "key": "description", "value": "Heavy-duty petrol chain saws", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/categories"
+          }
+        },
+        {
+          "name": "Create Brand (FormData)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "STIHL", "type": "text" },
+                { "key": "slug", "value": "stihl", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/brands"
+          }
+        },
+        {
+          "name": "Create Product (FormData)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "STIHL MS 250 Chain Saw", "type": "text" },
+                { "key": "slug", "value": "stihl-ms-250-chain-saw", "type": "text" },
+                { "key": "modelNumber", "value": "MS 250", "type": "text" },
+                { "key": "categoryId", "value": "", "type": "text" },
+                { "key": "brandId", "value": "", "type": "text" },
+                { "key": "description", "value": "Compact, high-power petrol chain saw.", "type": "text" },
+                { "key": "availabilityStatus", "value": "In Stock", "type": "text" },
+                { "key": "featured", "value": "true", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/products"
+          }
+        },
+        {
+          "name": "List Enquiries (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/enquiries?page=1&limit=15"
+          }
+        },
+        {
+          "name": "Update Enquiry Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Contacted\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/enquiries/:id/status"
+          }
+        },
+        {
+          "name": "Update Enquiry Notes",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminNotes\": \"Called customer and shared quote on WhatsApp.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/enquiries/:id/notes"
+          }
+        },
+        {
+          "name": "Update Website Settings",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "companyName", "value": "T.S Power Tools", "type": "text" },
+                { "key": "phone", "value": "8807165078", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/admin/settings"
+          }
+        }
+      ]
+    }
+  ]
+}

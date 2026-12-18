@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-green: #073B28;
+  --color-dark-green: #05271D;
+  --color-bright-green: #43B02A;
+  --color-secondary-green: #168A3D;
+  --color-brand-gold: #C69A48;
+  --color-surface-bg: #F5F8F4;
+
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-poster: "Anton", "Outfit", sans-serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Subtle industrial dot-grid backdrop */
+.bg-industrial-grid {
+  background-image: radial-gradient(rgba(7, 59, 40, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-dark-industrial-grid {
+  background-image: radial-gradient(rgba(198, 154, 72, 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+@keyframes ts-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ts-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: ts-marquee-left 38s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: ts-marquee-right 42s linear infinite;
+}
+
+/* Custom clean scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5F8F4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #168A3D66;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #073B28;
+}
