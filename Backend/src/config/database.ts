@@ -57,7 +57,25 @@ export async function connectDatabase(
   }
 }
 
+let cachedConnectionPromise: Promise<typeof mongoose> | null = null;
+
+export async function ensureDatabaseConnection(): Promise<typeof mongoose> {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
+  }
+
+  if (!cachedConnectionPromise) {
+    cachedConnectionPromise = connectDatabase().catch((error) => {
+      cachedConnectionPromise = null;
+      throw error;
+    });
+  }
+
+  return cachedConnectionPromise;
+}
+
 export async function disconnectDatabase(): Promise<void> {
+  cachedConnectionPromise = null;
   if (mongoose.connection.readyState !== 0) {
     await mongoose.connection.close();
   }

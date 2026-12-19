@@ -15,6 +15,9 @@ import apiRoutes from './routes';
 export function createApp() {
   const app = express();
 
+  // Trust Vercel / reverse-proxy headers for accurate client IP rate limiting
+  app.set('trust proxy', 1);
+
   // Security headers (allow cross-origin media rendering for frontend origin)
   app.use(
     helmet({
@@ -22,19 +25,43 @@ export function createApp() {
     })
   );
 
-  // Strict CORS allowlist
+  // Strict CORS allowlist (permits configured origins and same-host proxy requests)
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin) return callback(null, true);
-        if (env.ALLOWED_ORIGINS.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('CORS origin not allowed'));
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      const forwardedHost = req.headers['x-forwarded-host'];
+      const requestHost =
+        (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ||
+        req.headers.host;
+      const forwardedProto = req.headers['x-forwarded-proto'];
+      const proto =
+        (Array.isArray(forwardedProto)
+          ? forwardedProto[0]
+          : forwardedProto) || 'https';
+      const sameHostOrigin =
+        typeof requestHost === 'string' && requestHost
+          ? `${proto}://${requestHost}`
+          : null;
+      const sameHttpsHostOrigin =
+        typeof requestHost === 'string' && requestHost
+          ? `https://${requestHost}`
+          : null;
+
+      if (
+        !origin ||
+        origin === sameHostOrigin ||
+        origin === sameHttpsHostOrigin ||
+        env.ALLOWED_ORIGINS.includes(origin)
+      ) {
+        return callback(null, {
+          origin: true,
+          credentials: true,
+          methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+          allowedHeaders: ['Content-Type', 'Authorization'],
+        });
+      }
+
+      return callback(new Error('CORS origin not allowed'));
     })
   );
 

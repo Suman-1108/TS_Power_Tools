@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
@@ -49,8 +50,11 @@ if (!parsed.success) {
 
 const data = parsed.data;
 
+const isVercel = process.env.VERCEL === '1';
+
 if (
   data.NODE_ENV === 'production' &&
+  !isVercel &&
   (!process.env.MONGODB_URI ||
     process.env.MONGODB_URI.includes('username:password') ||
     !process.env.JWT_SECRET ||
@@ -61,10 +65,28 @@ if (
   );
 }
 
+const vercelOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter((host): host is string => Boolean(host))
+  .map((host) => (host.startsWith('http') ? host : `https://${host}`));
+
+const uploadRoot =
+  isVercel && data.UPLOAD_DIR === 'uploads'
+    ? path.join(os.tmpdir(), 'ts-power-tools-uploads')
+    : path.resolve(process.cwd(), data.UPLOAD_DIR);
+
 export const env = {
   ...data,
-  ALLOWED_ORIGINS: data.FRONTEND_URL.split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
-  UPLOAD_ROOT: path.resolve(process.cwd(), data.UPLOAD_DIR),
+  ALLOWED_ORIGINS: Array.from(
+    new Set([
+      ...data.FRONTEND_URL.split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+      ...vercelOrigins,
+    ])
+  ),
+  UPLOAD_ROOT: uploadRoot,
 };

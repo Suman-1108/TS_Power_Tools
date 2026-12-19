@@ -29,9 +29,14 @@ npm install
 npm run dev
 ```
 
-## Vercel Deployment (Frontend)
+## Vercel Deployment (Frontend + Express API)
 
-- Import `https://github.com/Suman-1108/TS_Power_Tools` in Vercel.
-- Root `vercel.json` and `frontend/vercel.json` configure the Vite build (`frontend/dist`) and SPA client-side routing rewrites.
-- Set `VITE_API_BASE_URL` in Vercel **Project Settings → Environment Variables** to your deployed Express API base URL (for example `https://your-backend-domain.com/api/v1`).
-- Add your Vercel domain (`https://your-project.vercel.app`) to `FRONTEND_URL` in your deployed backend's CORS allowlist.
+This repository deploys both the Vite React frontend (`frontend/dist`) and the Express + MongoDB REST API (`api/index.js` → `/api/v1/*`) in a single Vercel project using root `vercel.json`.
+
+1. Import `https://github.com/Suman-1108/TS_Power_Tools` in Vercel and leave **Root Directory** blank (`./`, not `frontend`).
+2. In Vercel **Project Settings → Environment Variables**, configure:
+   - `MONGODB_URI` = your MongoDB Atlas connection string (`mongodb+srv://...`)
+   - `JWT_SECRET` = a strong random secret (16+ characters)
+   - Do **not** set `VITE_API_BASE_URL` to `localhost`; the production build automatically calls `/api/v1` on the same Vercel domain.
+3. In **MongoDB Atlas → Network Access**, allow `0.0.0.0/0` so Vercel serverless functions can connect to Atlas.
+4. Redeploy in Vercel after saving environment variables.
