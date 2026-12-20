@@ -22,13 +22,17 @@ async function promptIfMissing(
 
 async function seedAdmin() {
   const name =
-    process.env.SEED_ADMIN_NAME?.trim() || 'T.S Power Tools Administrator';
+    process.env.ADMIN_NAME?.trim() ||
+    process.env.SEED_ADMIN_NAME?.trim() ||
+    'T.S Power Tools Administrator';
   const email = await promptIfMissing(
-    process.env.SEED_ADMIN_EMAIL,
+    process.env.ADMIN_EMAIL ||
+      process.env.ADMIN_USERNAME ||
+      process.env.SEED_ADMIN_EMAIL,
     'Enter Admin Email'
   );
   const password = await promptIfMissing(
-    process.env.SEED_ADMIN_PASSWORD,
+    process.env.ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD,
     'Enter Admin Password (min 8 chars)'
   );
 
@@ -41,13 +45,29 @@ async function seedAdmin() {
 
   await connectDatabase();
 
+  const shouldSync =
+    process.argv.includes('--sync') ||
+    process.env.SEED_ADMIN_SYNC === 'true';
+
   const normalizedEmail = email.toLowerCase();
-  const existing = await Admin.findOne({ email: normalizedEmail });
+  const existing = await Admin.findOne({ email: normalizedEmail }).select(
+    '+password'
+  );
 
   if (existing) {
-    console.info(
-      `[SeedAdmin] Admin account already exists for ${normalizedEmail}. Skipping creation.`
-    );
+    if (shouldSync) {
+      existing.name = name;
+      existing.password = password;
+      existing.isActive = true;
+      await existing.save();
+      console.info(
+        `[SeedAdmin] Updated admin name and password for ${normalizedEmail}.`
+      );
+    } else {
+      console.info(
+        `[SeedAdmin] Admin account already exists for ${normalizedEmail}. Pass --sync to update credentials from .env.`
+      );
+    }
   } else {
     await Admin.create({
       name,

@@ -9,10 +9,31 @@ import { buildPublicUploadPath, deleteUploadedFile } from '../utils/fileCleanup'
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body as { email: string; password: string };
+  const normalizedEmail = email.toLowerCase();
 
-  const admin = await Admin.findOne({ email: email.toLowerCase() }).select(
+  let admin = await Admin.findOne({ email: normalizedEmail }).select(
     '+password'
   );
+
+  // Bootstrap initial super_admin from environment variables only when database has zero admins
+  if (
+    !admin &&
+    env.ADMIN_EMAIL &&
+    env.ADMIN_PASSWORD.length >= 8 &&
+    normalizedEmail === env.ADMIN_EMAIL &&
+    password === env.ADMIN_PASSWORD &&
+    (await Admin.countDocuments()) === 0
+  ) {
+    const created = await Admin.create({
+      name: env.ADMIN_NAME,
+      email: env.ADMIN_EMAIL,
+      password: env.ADMIN_PASSWORD,
+      role: 'super_admin',
+      isActive: true,
+    });
+    admin = await Admin.findById(created._id).select('+password');
+  }
+
   if (!admin) {
     throw new ApiError(401, 'Invalid email or password');
   }

@@ -36,6 +36,13 @@ const envSchema = z.object({
     .string()
     .optional()
     .default('tspowertools2023@gmail.com'),
+  ADMIN_NAME: z.string().optional().default(''),
+  ADMIN_EMAIL: z.string().optional().default(''),
+  ADMIN_USERNAME: z.string().optional().default(''),
+  ADMIN_PASSWORD: z.string().optional().default(''),
+  SEED_ADMIN_NAME: z.string().optional().default(''),
+  SEED_ADMIN_EMAIL: z.string().optional().default(''),
+  SEED_ADMIN_PASSWORD: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -80,6 +87,16 @@ const uploadRoot =
 
 export const env = {
   ...data,
+  ADMIN_NAME:
+    data.ADMIN_NAME.trim() ||
+    data.SEED_ADMIN_NAME.trim() ||
+    'T.S Power Tools Administrator',
+  ADMIN_EMAIL: (
+    data.ADMIN_EMAIL.trim() ||
+    data.ADMIN_USERNAME.trim() ||
+    data.SEED_ADMIN_EMAIL.trim()
+  ).toLowerCase(),
+  ADMIN_PASSWORD: data.ADMIN_PASSWORD || data.SEED_ADMIN_PASSWORD || '',
   ALLOWED_ORIGINS: Array.from(
     new Set([
       ...data.FRONTEND_URL.split(',')
