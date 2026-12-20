@@ -12,6 +12,10 @@ import {
 } from './middleware';
 import apiRoutes from './routes';
 
+const PROJECT_VERCEL_ORIGIN_RE =
+  /^https:\/\/tspowertools(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+const LOCALHOST_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
 export function createApp() {
   const app = express();
 
@@ -25,7 +29,7 @@ export function createApp() {
     })
   );
 
-  // Strict CORS allowlist (permits configured origins and same-host proxy requests)
+  // Strict CORS allowlist (permits configured origins, project Vercel previews, and same-host requests)
   app.use(
     cors((req, callback) => {
       const origin = req.headers.origin;
@@ -47,12 +51,15 @@ export function createApp() {
           ? `https://${requestHost}`
           : null;
 
-      if (
+      const isAllowed =
         !origin ||
         origin === sameHostOrigin ||
         origin === sameHttpsHostOrigin ||
-        env.ALLOWED_ORIGINS.includes(origin)
-      ) {
+        env.ALLOWED_ORIGINS.includes(origin) ||
+        PROJECT_VERCEL_ORIGIN_RE.test(origin) ||
+        (env.NODE_ENV === 'development' && LOCALHOST_ORIGIN_RE.test(origin));
+
+      if (isAllowed) {
         return callback(null, {
           origin: true,
           credentials: true,
@@ -61,7 +68,7 @@ export function createApp() {
         });
       }
 
-      return callback(new Error('CORS origin not allowed'));
+      return callback(null, { origin: false });
     })
   );
 
