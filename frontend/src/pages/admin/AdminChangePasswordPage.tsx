@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound } from 'lucide-react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
@@ -21,9 +22,39 @@ const changePasswordSchema = z
   });
 
 type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+type PasswordFieldKey = keyof ChangePasswordValues;
+
+const PASSWORD_FIELDS: Array<{
+  name: PasswordFieldKey;
+  label: string;
+  autoComplete: string;
+}> = [
+  {
+    name: 'currentPassword',
+    label: 'Current Password *',
+    autoComplete: 'current-password',
+  },
+  {
+    name: 'newPassword',
+    label: 'New Password *',
+    autoComplete: 'new-password',
+  },
+  {
+    name: 'confirmPassword',
+    label: 'Confirm New Password *',
+    autoComplete: 'new-password',
+  },
+];
 
 export function AdminChangePasswordPage() {
   useDocumentTitle('Change Password');
+  const [visibleFields, setVisibleFields] = useState<
+    Record<PasswordFieldKey, boolean>
+  >({
+    currentPassword: false,
+    newPassword: false,
+    confirmPassword: false,
+  });
 
   const {
     register,
@@ -38,6 +69,10 @@ export function AdminChangePasswordPage() {
       confirmPassword: '',
     },
   });
+
+  const toggleFieldVisibility = (field: PasswordFieldKey) => {
+    setVisibleFields((prev) => ({ ...prev, [field]: !prev[field] }));
+  };
 
   const onSubmit = async (values: ChangePasswordValues) => {
     try {
@@ -65,56 +100,40 @@ export function AdminChangePasswordPage() {
         onSubmit={handleSubmit(onSubmit)}
         className="space-y-4 rounded-2xl border border-[#073B28]/10 bg-white p-6 shadow-xs"
       >
-        <div>
-          <label className="mb-1 block text-xs font-bold text-[#05271D]">
-            Current Password *
-          </label>
-          <input
-            type="password"
-            autoComplete="current-password"
-            {...register('currentPassword')}
-            className="w-full rounded-xl border border-[#073B28]/20 bg-[#F5F8F4] px-3.5 py-2.5 text-sm outline-none focus:border-[#43B02A] focus:bg-white"
-          />
-          {errors.currentPassword && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.currentPassword.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-bold text-[#05271D]">
-            New Password *
-          </label>
-          <input
-            type="password"
-            autoComplete="new-password"
-            {...register('newPassword')}
-            className="w-full rounded-xl border border-[#073B28]/20 bg-[#F5F8F4] px-3.5 py-2.5 text-sm outline-none focus:border-[#43B02A] focus:bg-white"
-          />
-          {errors.newPassword && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.newPassword.message}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-bold text-[#05271D]">
-            Confirm New Password *
-          </label>
-          <input
-            type="password"
-            autoComplete="new-password"
-            {...register('confirmPassword')}
-            className="w-full rounded-xl border border-[#073B28]/20 bg-[#F5F8F4] px-3.5 py-2.5 text-sm outline-none focus:border-[#43B02A] focus:bg-white"
-          />
-          {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-red-600">
-              {errors.confirmPassword.message}
-            </p>
-          )}
-        </div>
+        {PASSWORD_FIELDS.map((field) => {
+          const isVisible = visibleFields[field.name];
+          const fieldError = errors[field.name];
+          return (
+            <div key={field.name}>
+              <label className="mb-1 block text-xs font-bold text-[#05271D]">
+                {field.label}
+              </label>
+              <div className="relative">
+                <input
+                  type={isVisible ? 'text' : 'password'}
+                  autoComplete={field.autoComplete}
+                  {...register(field.name)}
+                  className="w-full rounded-xl border border-[#073B28]/20 bg-[#F5F8F4] py-2.5 pr-11 pl-3.5 text-sm outline-none focus:border-[#43B02A] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(field.name)}
+                  aria-label={isVisible ? `Hide ${field.label}` : `Show ${field.label}`}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#05271D]/45 transition hover:text-[#073B28]"
+                >
+                  {isVisible ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {fieldError && (
+                <p className="mt-1 text-xs text-red-600">{fieldError.message}</p>
+              )}
+            </div>
+          );
+        })}
 
         <div className="flex justify-end pt-2">
           <button
