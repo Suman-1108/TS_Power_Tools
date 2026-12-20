@@ -1,22 +1,23 @@
 import { PUBLIC_ASSETS } from '@/assets';
 import type { ContactInfo, WebsiteSettings } from '@/interfaces';
 
-const DEFAULT_API_BASE_URL = import.meta.env.DEV
+const isLocalBrowser =
+  typeof window !== 'undefined' &&
+  /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+const fallbackApiBaseUrl = isLocalBrowser
   ? 'http://localhost:5000/api/v1'
   : '/api/v1';
 
 const rawApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim();
-const isRemoteBrowser =
-  typeof window !== 'undefined' &&
-  !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
 const isLocalApiUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(
   rawApiBaseUrl
 );
 
 export const API_BASE_URL =
-  rawApiBaseUrl && !(isRemoteBrowser && isLocalApiUrl)
+  rawApiBaseUrl && (isLocalBrowser || !isLocalApiUrl)
     ? rawApiBaseUrl
-    : DEFAULT_API_BASE_URL;
+    : fallbackApiBaseUrl;
 
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+\/?$/, '');
 
